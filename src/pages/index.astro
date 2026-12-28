@@ -1,0 +1,140 @@
+---
+import { formatDate, getArticles } from "../components/articles";
+import { PipelineDemo } from "../components/PipelineDemo";
+import Project from "../components/Project.astro";
+import { DESCRIPTION, homeSchema } from "../components/schema";
+import { EMAIL, GITHUB, LINKEDIN } from "../components/site";
+import Base from "../layouts/Base.astro";
+
+const articles = await getArticles();
+// ↗ plus a variation selector, so phones don't draw it as an emoji.
+const OUT = "↗\uFE0E";
+---
+
+<Base
+  title="Victor Catalina — Software Engineer, AI Systems & Product Design"
+  description={`${DESCRIPTION} Case studies and writing.`}
+  schema={homeSchema(Astro.site!)}
+>
+  <section class="hero">
+    <div>
+      <h1>
+        Building products<br />and the <em>agents</em><br />that build them.
+      </h1>
+      <p class="intro">
+        I’m Victor, a software engineer exploring AI systems, software
+        architecture and product design. I write about what I build, what I
+        learn and the decisions behind it.
+      </p>
+      <div class="actions">
+        <a class="primary" href="#pipeline">
+          Try the pipeline <span class="arrow">↓</span>
+        </a>
+      </div>
+    </div>
+    <img
+      class="art"
+      src="/hero.svg"
+      width="520"
+      height="490"
+      fetchpriority="high"
+      alt="Exploded illustration of a product interface, a network of agents and the infrastructure beneath them"
+    />
+  </section>
+
+  <section id="work">
+    <h2>Selected work</h2>
+    <article class="feature" id="pipeline">
+      <div>
+        <small>Events.com / Engineering tools</small>
+        <h3>Discover Agent</h3>
+        <p>
+          When our team shrank, I built a system that turns Jira tickets into
+          pull requests. I kept two decisions with people. Is the plan right?
+          Is the change ready to merge?
+        </p>
+        <div class="stats">
+          <div><b>~600</b>PRs in 7 months</div>
+          <div><b>$2.30</b>Avg. model cost per merged PR</div>
+        </div>
+      </div>
+      <PipelineDemo client:visible={{ rootMargin: "300px" }} />
+    </article>
+
+    <Project
+      title="Discover"
+      summary="A consumer event discovery platform for web, iOS and Android."
+      meta="Product & UX"
+    >
+      <Fragment slot="icon">
+        <circle cx="18" cy="18" r="13"></circle>
+        <path d="M11 25l4-10 10-4-4 10Z" fill="white"></path>
+      </Fragment>
+      <p>
+        I led product direction, UX and engineering for the consumer platform at
+        Events.com. I designed how people move through the product and built the
+        web and mobile experiences from a shared codebase.
+      </p>
+      <p>
+        I used Next.js server rendering for searchable public pages and
+        Capacitor to bring the same application to iOS and Android.
+      </p>
+    </Project>
+
+    <Project
+      title="Discover Watch"
+      summary="Investigating production alerts and proposing fixes for review."
+      meta="AI operations"
+    >
+      <path slot="icon" d="M2 18h8l5-12 6 24 5-12h8"></path>
+      <p>
+        I designed Watch to connect alerts and product analytics with the code
+        behind an incident. It passes a proposed fix to Discover Agent for
+        review. Humans retain merge approval.
+      </p>
+      <p>
+        The platform is preparing for launch. Live incident results are still to
+        come.
+      </p>
+    </Project>
+  </section>
+
+  {
+    articles.length > 0 && (
+      <section id="writing">
+        <h2>Writing</h2>
+        <ul class="articles">
+          {articles.map(({ id, data }) => (
+            <li>
+              <small>
+                <time datetime={data.date.toISOString().slice(0, 10)}>
+                  {formatDate(data.date)}
+                </time>
+              </small>
+              <h3>
+                <a href={`/writing/${id}/`}>{data.title}</a>
+              </h3>
+              <p>{data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section id="about">
+    <h2>About me</h2>
+    <div>
+      <p>
+        I started in backend engineering, moved into frontend development and
+        eventually took on UX and product strategy. I like being in the room
+        when we decide what’s worth building.
+      </p>
+      <div class="actions">
+        <a class="primary" href={`mailto:${EMAIL}`}>Email me {OUT}</a>
+        <a href={LINKEDIN}>LinkedIn {OUT}</a>
+        <a href={GITHUB}>GitHub {OUT}</a>
+      </div>
+    </div>
+  </section>
+</Base>

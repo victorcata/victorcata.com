@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string;
+  summary: string;
+  meta: string;
+}
+const { title, summary, meta } = Astro.props;
+---
+
+<details>
+  <summary>
+    <span class="icon">
+      <svg
+        viewBox="0 0 36 36"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <slot name="icon" />
+      </svg>
+    </span>
+    <div>
+      <h3>{title}</h3>
+      <p>{summary}</p>
+    </div>
+    <span class="meta">{meta}</span>
+    <span class="plus" aria-hidden="true">+</span>
+  </summary>
+  <div class="inside"><slot /></div>
+</details>
