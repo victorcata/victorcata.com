@@ -14,7 +14,7 @@ interface Props {
 const { title, description, schema, article, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL("/og.png", Astro.site).href;
-const hasWriting = (await getArticles()).length > 0;
+const hasArticles = (await getArticles()).length > 0;
 ---
 
 <!doctype html>
@@ -37,7 +37,7 @@ const hasWriting = (await getArticles()).length > 0;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {
-      hasWriting && (
+      hasArticles && (
         <link rel="alternate" type="application/rss+xml" title="Victor Catalina" href="/rss.xml" />
       )
     }
@@ -82,18 +82,17 @@ const hasWriting = (await getArticles()).length > 0;
         Victor Catalina
       </a>
       <nav aria-label="Main">
-        <a href="/#work">Work</a>
-        {hasWriting && <a href="/#writing">Writing</a>}
-        <a href="/#about">About</a>
+        <a href="/articles/" aria-current={Astro.url.pathname === "/articles/" ? "page" : undefined}>Articles</a>
+        <a href="/about/" aria-current={Astro.url.pathname === "/about/" ? "page" : undefined}>About</a>
       </nav>
     </header>
     <main><slot /></main>
     <footer>
       <small>© Victor Catalina</small>
       <div class="links">
-        <a href={LINKEDIN}>LinkedIn</a>
-        <a href={GITHUB}>GitHub</a>
-        <a href={`mailto:${EMAIL}`}>Email</a>
+        <a target="_blank" rel="noopener noreferrer" href={LINKEDIN}>LinkedIn</a>
+        <a target="_blank" rel="noopener noreferrer" href={GITHUB}>GitHub</a>
+        <a target="_blank" rel="noopener noreferrer" href={`mailto:${EMAIL}`}>Email</a>
       </div>
     </footer>
   </body>

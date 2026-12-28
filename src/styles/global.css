@@ -24,12 +24,11 @@ a {
 }
 
 a:hover,
-summary:hover h3 {
+nav [aria-current] {
   color: var(--blue);
 }
 
-a:focus-visible,
-summary:focus-visible {
+a:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 5px;
 }
@@ -38,8 +37,7 @@ header,
 nav,
 .brand,
 footer,
-.actions,
-summary {
+.actions {
   display: flex;
   align-items: center;
 }
@@ -146,87 +144,20 @@ h2 {
   margin-bottom: 25px;
 }
 
-details {
-  border-top: 1px solid var(--line);
-}
-
-summary {
-  cursor: pointer;
-  list-style: none;
-  gap: 22px;
-  padding: 29px 0;
-}
-
-summary::-webkit-details-marker {
-  display: none;
-}
-
 h3 {
   font-size: 25px;
   letter-spacing: -.045em;
   margin-bottom: 7px;
 }
 
-summary p {
-  font-size: 16px;
-  max-width: none;
-}
-
-.icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: #5041e5;
-  color: white;
-}
-
-.icon svg {
-  width: 36px;
-}
-
-.meta {
-  margin-left: auto;
-  color: #60606b;
-  font-size: 11px;
-}
-
-.plus {
-  margin-left: 25px;
-  font: 28px Arial;
-  transition: transform .2s;
-}
-
-details[open] .plus {
-  transform: rotate(45deg);
-}
-
-.inside {
-  margin: 0 40px 38px 78px;
-  max-width: 710px;
-}
-
-.inside p {
-  max-width: none;
-  margin-bottom: 16px;
-}
-
-.inside b {
-  color: var(--ink);
-}
-
-#writing,
-#about {
+#latest {
   border-top: 1px solid var(--line);
   padding: 70px 0;
   display: grid;
   grid-template-columns: 1fr 2fr;
 }
 
-#writing p,
-#about p {
+#latest p {
   max-width: 60ch;
   margin-bottom: 16px;
 }
@@ -250,12 +181,6 @@ small {
   }
   h1 {
     font-size: 6.2vw;
-  }
-  .meta {
-    display: none;
-  }
-  .plus {
-    margin-left: auto;
   }
   .intro {
     max-width: 90%;
@@ -311,38 +236,13 @@ small {
     font-size: 29px;
     margin-bottom: 18px;
   }
-  summary {
-    align-items: flex-start;
-    gap: 13px;
-    padding: 22px 0;
-  }
-  .icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-  }
-  .icon svg {
-    width: 28px;
-  }
   h3 {
     font-size: 20px;
   }
-  summary p {
-    font-size: 14px;
-  }
-  .plus {
-    font-size: 22px;
-  }
-  .inside {
-    margin: 0 0 24px;
-  }
-  .inside p,
-  #writing p,
-  #about p {
+  #latest p {
     font-size: 16px;
   }
-  #writing,
-  #about {
+  #latest {
     display: block;
     padding: 40px 0;
   }
@@ -351,9 +251,6 @@ small {
 @media(prefers-reduced-motion:reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .plus {
-    transition: none;
   }
 }
 
@@ -371,7 +268,7 @@ small {
   margin: 14px 0;
 }
 
-.feature small {
+.demo .row small:first-child {
   color: var(--blue);
 }
 
@@ -388,28 +285,11 @@ small {
 }
 
 .steps,
-.row,
-.stats {
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.stats {
-  margin-top: 28px;
-  justify-content: flex-start;
-  gap: 30px;
-  font-size: 13px;
-  color: #555562;
-}
-
-.stats b {
-  display: block;
-  font-size: 26px;
-  color: var(--ink);
-  letter-spacing: -1px;
-  margin-bottom: 4px;
 }
 
 .steps {
@@ -492,6 +372,7 @@ small {
 }
 
 .demo .controls {
+  flex-wrap: wrap;
   justify-content: flex-end;
 }
 
@@ -528,12 +409,6 @@ small {
   }
   .feature {
     padding: 24px 0;
-  }
-  .stats {
-    gap: 18px;
-  }
-  .stats b {
-    font-size: 22px;
   }
   .demo button,
   .demo .go {
@@ -605,12 +480,7 @@ small {
   font-size: clamp(34px, 5vw, 52px);
   line-height: 1.08;
   letter-spacing: -.055em;
-  margin: 0 0 16px;
-}
-
-.prose .byline {
-  font-size: 15px;
-  margin-bottom: 36px;
+  margin: 14px 0 32px;
 }
 
 .prose h2 {
@@ -623,15 +493,15 @@ small {
   margin: 32px 0 10px;
 }
 
-.prose p,
-.prose li {
+.prose > p,
+.prose li:not(.steps li) {
   font-size: 18px;
   line-height: 1.65;
   color: #3f3f49;
   max-width: none;
 }
 
-.prose p {
+.prose > p {
   margin-bottom: 20px;
 }
 
@@ -667,3 +537,34 @@ small {
   padding-left: 20px;
   border-left: 3px solid var(--blue);
 }
+
+.read {
+  display: inline-block;
+  margin-top: 22px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.read:hover, .articles a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.archive {
+  max-width: 780px;
+  margin: 60px auto 100px;
+}
+.archive-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+.archive-heading h1 {
+  font-size: clamp(40px, 6vw, 64px);
+  margin: 0;
+}
+.archive-heading a { color: var(--blue); }
+.articles p { max-width: 62ch; }
+.prose .demo { margin: 28px 0; }
+.feature:not(:has(.demo)) { grid-template-columns: 1fr; }

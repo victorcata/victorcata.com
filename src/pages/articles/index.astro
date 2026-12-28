@@ -1,0 +1,19 @@
+---
+import ArticleList from "../../components/ArticleList.astro";
+import { getArticles } from "../../components/articles";
+import Base from "../../layouts/Base.astro";
+
+const articles = await getArticles();
+---
+<Base
+  title="Articles — Victor Catalina"
+  description="Articles and interactive experiments by Victor Catalina on AI systems, software architecture and product design."
+>
+  <section class="archive">
+    <div class="archive-heading">
+      <h1>Articles</h1>
+      {articles.length > 0 && <a href="/rss.xml">RSS ↗</a>}
+    </div>
+    {articles.length ? <ArticleList articles={articles} /> : <p>No published articles yet.</p>}
+  </section>
+</Base>

@@ -1,0 +1,45 @@
+---
+title: Where human review belongs in a coding agent’s workflow
+description: I ask two questions when an agent takes a ticket to a pull request. Did it understand the request? Does the change actually solve it?
+category: AI engineering
+date: 2026-12-27
+featured: true
+---
+
+import { PipelineDemo } from "../../components/PipelineDemo";
+
+A reader asks for a way to hide finished books. A coding agent adds an “Unread only” switch. The tests pass. Would you merge it?
+
+I’d want to know what happens to the book the reader is halfway through.
+
+When I built a system that takes a ticket through to a pull request, I kept two decisions with people. Someone reviews the plan before implementation, and someone reviews the change before it merges. The reading list is a fictional example of why those reviews serve different purposes.
+
+## Before implementation, settle the meaning
+
+Suppose the app tracks three states. A book can be unread, in progress or finished. “Unread only” hides two of those states. “Hide finished” hides just one. Both filters look right if you test them with a book you’ve finished and another you haven’t opened.
+
+I’d ask the person reviewing the plan to put one concrete example in the ticket.
+
+> If I’m halfway through a book and turn on “Hide finished,” that book stays on my list.
+
+That sentence gives the agent a product decision it can turn into a test. It also changes the label I’d put on the switch.
+
+## Try the original plan
+
+The simulation starts with the first interpretation. Try approving the plan as written. At the final review, choose “Keep in-progress books” to see how that feedback changes the plan and the checks.
+
+<PipelineDemo client:visible />
+
+## Before merging, check the evidence
+
+The original proposal reports three passing checks. They cover the default view, sort order and an empty list. All three could pass while a reader’s current book disappears.
+
+I’d review a small example with one book in each state. With the filter on, the first two should remain in their original order. With it off, all three should return. I’d also check that the label describes what the filter does. A correct filter with a misleading label still leaves readers guessing.
+
+I’d send the original change back. In the revised version, the fourth check covers the very book that prompted the disagreement. That’s the piece of evidence I was missing.
+
+## When is a second review worth it?
+
+Review takes time. For a mechanical change with a precise specification, like updating a link destination, I’d be comfortable checking the diff and the result together. For a change where a reasonable interpretation could quietly remove something a customer needs, I want that discussion before the agent writes code.
+
+My favorite question for the first review is simple. **What’s one example where two plausible implementations would give different results?** That’s often the example I look for again in the pull request.

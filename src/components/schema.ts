@@ -2,7 +2,7 @@ import type { CollectionEntry } from "astro:content";
 import { GITHUB, LINKEDIN } from "./site";
 
 export const DESCRIPTION =
-  "Victor Catalina is a software engineer exploring AI systems, software architecture and product design.";
+  "Victor Catalina is a Principal Software Engineer working across AI systems, software architecture and product design.";
 
 // One stable identity that every page refers to by @id, so search engines
 // connect the articles, the site and the external profiles to one person.
@@ -17,7 +17,7 @@ const person = (site: URL) => ({
   name: "Victor Catalina",
   alternateName: "victorcata",
   url: site.href,
-  jobTitle: "Software Engineer",
+  jobTitle: "Principal Software Engineer",
   description: DESCRIPTION,
   knowsAbout: [
     "AI systems",
@@ -40,13 +40,18 @@ const website = (site: URL) => ({
 
 export const homeSchema = (site: URL) => ({
   "@context": "https://schema.org",
+  "@graph": [website(site), person(site)],
+});
+
+export const aboutSchema = (site: URL) => ({
+  "@context": "https://schema.org",
   "@graph": [
     website(site),
     person(site),
     {
       "@type": "ProfilePage",
-      "@id": new URL("/#profile", site).href,
-      url: site.href,
+      "@id": new URL("/about/#profile", site).href,
+      url: new URL("/about/", site).href,
       name: "Victor Catalina",
       isPartOf: { "@id": ids(site).website },
       mainEntity: { "@id": ids(site).person },
@@ -57,7 +62,7 @@ export const homeSchema = (site: URL) => ({
 export const articleSchema = (
   site: URL,
   url: string,
-  { title, description, date, updated }: CollectionEntry<"writing">["data"],
+  { title, description, date, updated }: CollectionEntry<"articles">["data"],
 ) => ({
   "@context": "https://schema.org",
   "@graph": [

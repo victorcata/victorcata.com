@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate, readingMinutes } from "./articles";
+
+interface Props {
+  article: CollectionEntry<"articles">;
+}
+const { article } = Astro.props;
+const { category, date, updated } = article.data;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+---
+<small class="article-meta">
+  {category} · <time datetime={isoDay(date)}>{formatDate(date)}</time>
+  {updated && formatDate(updated) !== formatDate(date) && (
+    <> · Updated <time datetime={isoDay(updated)}>{formatDate(updated)}</time></>
+  )}
+  {" · "}<span>{readingMinutes(article.body)} min read</span>
+</small>
+<style>
+  .article-meta {
+    display: block;
+    color: var(--blue);
+    line-height: 1.7;
+    text-wrap: balance;
+  }
+  time, span { white-space: nowrap; }
+</style>

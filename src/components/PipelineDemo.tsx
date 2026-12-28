@@ -55,9 +55,17 @@ const STEPS: Step[] = [
 ];
 const LAST = STEPS.length - 1;
 
+const REVISIONS: Record<number, string> = {
+  2: "Revised plan. Use “Hide finished” and keep in-progress books visible. Preserve the sort order and test all three reading states.",
+  3: "Implementing “Hide finished” and adding a regression test for a book in progress.",
+  4: "Checking the default view, sort order, empty list and a list with one book in each state.",
+  5: "4 checks passed. “Hide finished” keeps unread and in-progress books visible in order. Turning it off restores all three books.",
+};
+
 export function PipelineDemo() {
   const [current, setCurrent] = useState(0);
   const goRef = useRef<HTMLButtonElement>(null);
+  const [revised, setRevised] = useState(false);
   const step = STEPS[current];
   const working = !step.action;
   const merged = current === LAST;
@@ -70,10 +78,13 @@ export function PipelineDemo() {
   }, [current, working]);
 
   function advance() {
-    if (!working) setCurrent(merged ? 0 : current + 1);
+    if (working) return;
+    if (merged) restart();
+    else setCurrent(current + 1);
   }
 
   function restart() {
+    setRevised(false);
     setCurrent(0);
     // Restart is about to disappear; don't leave keyboard focus behind on it.
     goRef.current?.focus();
@@ -103,12 +114,24 @@ export function PipelineDemo() {
       </ol>
       <div className="stage" aria-live="polite" aria-atomic="true">
         <strong>{step.title}</strong>
-        <p>{step.copy}</p>
+        <p>{(revised && REVISIONS[current]) || step.copy}</p>
       </div>
       <div className="row controls">
         {current > 0 && !merged && (
           <button type="button" onClick={restart}>
             Restart
+          </button>
+        )}
+        {!revised && (current === 2 || current === 5) && (
+          <button
+            type="button"
+            onClick={() => {
+              setRevised(true);
+              setCurrent(2);
+              goRef.current?.focus();
+            }}
+          >
+            Keep in-progress books
           </button>
         )}
         {/* aria-disabled, not disabled: a disabled button drops keyboard focus. */}

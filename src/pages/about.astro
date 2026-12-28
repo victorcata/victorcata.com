@@ -1,0 +1,86 @@
+---
+import { aboutSchema } from "../components/schema";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="About Victor Catalina"
+  description="I’m Victor Catalina, a Principal Software Engineer in San Diego. Here’s how I approach product design, engineering and the articles on this site."
+  schema={aboutSchema(Astro.site!)}
+>
+  <div class="prose">
+    <h1>About me</h1>
+    <div class="bio">
+      <img
+        class="portrait"
+        src="/victor-catalina.jpg"
+        alt="Victor Catalina"
+        width="600"
+        height="600"
+      />
+      <div>
+        <p>
+          I’m Victor Catalina, a Principal Software Engineer based in San Diego.
+          I started my career in Spain building backend systems, moved into
+          frontend development and eventually found my way into UX.
+        </p>
+        <p>
+          That path shaped how I think about engineering. Usability applies to
+          code as much as it does to interfaces. Can someone tell what a function
+          does from its name? Can they tell what a button will do before they tap it?
+        </p>
+      </div>
+    </div>
+    <p>
+      I like working on a product from the first conversation about what’s
+      worth building through to the details of how it works. Lately I’ve
+      been building AI agents that help with that work, from planning a
+      change to reviewing the code.
+    </p>
+
+    <h2 id="how-i-create-articles">How I create these articles</h2>
+    <p>
+      I use AI to draft articles from my experiences and ideas. Sometimes
+      I start by asking it to interview me about a decision I made, the
+      alternatives I considered and what I’d do differently today.
+      I review and edit each draft before publishing.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .bio {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    gap: 28px;
+    margin-bottom: 20px;
+  }
+
+  .portrait {
+    width: 100%;
+    margin-top: 5px;
+    border-radius: 16px;
+  }
+
+  .bio p {
+    color: #3f3f49;
+    line-height: 1.65;
+    max-width: none;
+  }
+
+  .bio p + p {
+    margin-top: 20px;
+  }
+
+  @media (max-width: 640px) {
+    .bio {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .portrait {
+      width: 170px;
+      margin-top: 0;
+    }
+  }
+</style>

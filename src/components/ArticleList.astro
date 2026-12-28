@@ -1,0 +1,19 @@
+---
+import ArticleMeta from "./ArticleMeta.astro";
+import type { CollectionEntry } from "astro:content";
+import { articleUrl } from "./articles";
+
+interface Props {
+  articles: CollectionEntry<"articles">[];
+}
+const { articles } = Astro.props;
+---
+<ul class="articles">
+  {articles.map((article) => (
+    <li>
+      <ArticleMeta article={article} />
+      <h3><a href={articleUrl(article.id)}>{article.data.title} →</a></h3>
+      <p>{article.data.description}</p>
+    </li>
+  ))}
+</ul>

@@ -1,6 +1,7 @@
 ---
+import ArticleMeta from "../../components/ArticleMeta.astro";
 import { render } from "astro:content";
-import { formatDate, getArticles } from "../../components/articles";
+import { getArticles } from "../../components/articles";
 import { articleSchema } from "../../components/schema";
 import Base from "../../layouts/Base.astro";
 
@@ -15,7 +16,6 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { title, description, date, updated } = article.data;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const { Content } = await render(article);
 ---
 
@@ -26,12 +26,9 @@ const { Content } = await render(article);
   schema={articleSchema(Astro.site!, url, article.data)}
 >
   <article class="prose">
+    <ArticleMeta article={article} />
     <h1>{title}</h1>
-    <p class="byline">
-      By <a href="/#about" rel="author">Victor Catalina</a> ·{" "}
-      <time datetime={isoDay(date)}>{formatDate(date)}</time>
-      {updated && <> · Updated <time datetime={isoDay(updated)}>{formatDate(updated)}</time></>}
-    </p>
     <Content />
+    <p><a href="/articles/">← All articles</a></p>
   </article>
 </Base>
