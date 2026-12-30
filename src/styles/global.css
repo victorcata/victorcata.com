@@ -163,6 +163,8 @@ h3 {
 }
 
 footer {
+  flex-wrap: wrap;
+  gap: 16px;
   border-top: 1px solid var(--line);
   padding: 32px 0;
   font-size: 14px;
@@ -449,6 +451,7 @@ small {
 
 .links {
   display: flex;
+  flex-wrap: wrap;
   gap: 24px;
 }
 

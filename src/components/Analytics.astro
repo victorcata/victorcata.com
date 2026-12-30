@@ -1,0 +1,99 @@
+<button id="analytics-settings" hidden>Cookie settings</button>
+<aside id="analytics-choice" aria-label="Analytics cookies" hidden>
+  <p>
+    May I use Google Analytics cookies to see which pages people visit and how they use this site?{" "}
+    <a target="_blank" rel="noopener noreferrer" href="https://policies.google.com/technologies/partner-sites">How Google uses this data</a>
+  </p>
+  <button value="deny">Decline</button>
+  <button value="allow">Allow</button>
+</aside>
+
+<script is:inline>
+  (() => {
+    const id = "G-5NHS47C9GZ";
+    const key = "analytics-consent";
+    const settings = document.getElementById("analytics-settings");
+    const panel = document.getElementById("analytics-choice");
+    let started = false;
+
+    function start() {
+      // The prompt works everywhere, but only the live site sends data.
+      if (started || location.origin !== "https://victorcata.com") return;
+      started = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.append(tag);
+    }
+
+    function apply(choice) {
+      panel.hidden = choice === "allow" || choice === "deny";
+      if (choice === "allow") start();
+      else if (started) {
+        window["ga-disable-" + id] = true;
+        for (const name of ["_ga", "_ga_" + id.slice(2)]) {
+          document.cookie = name + "=; Max-Age=0; Path=/; Domain=victorcata.com";
+        }
+        location.reload();
+      }
+    }
+
+    settings.hidden = false;
+    settings.onclick = () => {
+      panel.hidden = false;
+      panel.querySelector("button").focus();
+    };
+    for (const button of panel.querySelectorAll("button")) {
+      button.onclick = () => {
+        try { localStorage.setItem(key, button.value); } catch {}
+        apply(button.value);
+      };
+    }
+    window.addEventListener("storage", event => {
+      if (event.key === key || event.key === null) apply(event.newValue);
+    });
+    let saved;
+    try { saved = localStorage.getItem(key); } catch {}
+    apply(saved);
+  })();
+</script>
+
+<style>
+  button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  #analytics-settings:hover { color: var(--blue); }
+  aside {
+    position: fixed;
+    z-index: 10;
+    right: 16px;
+    bottom: 16px;
+    width: min(340px, 100% - 32px);
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 6px 24px #19192218;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  aside p { margin: 0 0 12px; font-size: inherit; line-height: inherit; }
+  aside a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  aside button {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 7px 16px;
+    margin-right: 6px;
+  }
+  aside button:hover { color: var(--blue); border-color: currentColor; }
+</style>
