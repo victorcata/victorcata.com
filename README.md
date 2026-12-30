@@ -18,3 +18,12 @@ Start with [the vision](docs/vision.md). For a new piece, follow the [interview 
 [AGENTS.md](AGENTS.md) contains the shared assistant instructions. [CLAUDE.md](CLAUDE.md) imports them for Claude Code.
 
 Treat Git history as public. Keep private notes, raw interviews and unpublished drafts out of commits, even when a draft is excluded from the site build.
+
+## Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for every commit. Enable the subject check once per clone with `git config --local core.hooksPath .githooks`.
+
+- `feat(demo): let readers revise the plan`
+- `fix: correct the contact link`
+- `docs(articles): explain review checkpoints`
+- `feat(routes)!: replace the old archive URL`

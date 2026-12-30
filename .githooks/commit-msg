@@ -1,0 +1,8 @@
+#!/bin/sh
+# Check only the subject. Bodies and footers may span multiple lines.
+subject=$(head -n 1 "$1") || exit 1
+if ! printf '%s\n' "$subject" | grep -Eq '^[[:alpha:]][[:alnum:]_-]*(\([^()[:space:]][^()]*\))?!?: [^[:space:]]'; then
+  echo 'Expected a Conventional Commit: type(scope): description' >&2
+  echo 'Examples: docs: update article guide | fix(rss): correct feed links | feat(api)!: remove legacy endpoint' >&2
+  exit 1
+fi
