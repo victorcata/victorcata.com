@@ -1,6 +1,7 @@
 ---
 import ArticleMeta from "../components/ArticleMeta.astro";
 import { articleUrl, getArticles } from "../components/articles";
+import { DeliveryBoard } from "../components/DeliveryBoard";
 import { PipelineDemo } from "../components/PipelineDemo";
 import ArticleList from "../components/ArticleList.astro";
 import { DESCRIPTION, homeSchema } from "../components/schema";
@@ -52,6 +53,7 @@ const latest = articles.filter((article) => article !== featured).slice(0, 4);
           <p>{featured.data.description}</p>
           <a class="read" href={articleUrl(featured.id)}>Read article →</a>
         </div>
+        {featured.id === "jira-to-pr-pipeline" && <DeliveryBoard client:visible={{ rootMargin: "300px" }} />}
         {featured.id === "reviewing-ai-generated-code" && <PipelineDemo client:visible={{ rootMargin: "300px" }} />}
       </article>
     </section>

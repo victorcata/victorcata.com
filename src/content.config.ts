@@ -10,6 +10,7 @@ const articles = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     category: z.string().default("Engineering"),
+    contentsBreaks: z.array(z.string()).optional(),
     featured: z.boolean().default(false),
     // Set when an article changes in substance, not for typo fixes.
     updated: z.coerce.date().optional(),

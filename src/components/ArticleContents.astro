@@ -1,0 +1,129 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  breaks?: string[];
+}
+
+const sections = Astro.props.headings.filter(({ depth }) => depth === 2);
+---
+
+{sections.length >= 5 && (
+  <div class="reading-guide">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <nav aria-label="On this page">
+      <small>On this page</small>
+      <ol>
+        <li><a href="#top">Introduction</a></li>
+        {sections.map(({ slug, text }) => (
+          <li class:list={{ "group-start": Astro.props.breaks?.includes(slug) }}><a href={`#${slug}`}>{text}</a></li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+)}
+
+<style>
+  .reading-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  nav { display: none; }
+
+  @media (min-width: 1180px) {
+    :global(.reader):has(> .reading-guide) {
+      display: grid;
+      grid-template-columns: minmax(0, 780px) 252px;
+      justify-content: center;
+      column-gap: 52px;
+      margin-block: 64px 80px;
+    }
+
+    .reading-guide {
+      grid-area: 1 / 2;
+    }
+
+    :global(.reader):has(> .reading-guide) > :global(.prose) {
+      grid-area: 1 / 1;
+      margin: 0;
+    }
+
+    nav {
+      display: block;
+      position: sticky;
+      top: 32px;
+      max-height: calc(100dvh - 64px);
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    small { font-weight: 600; }
+
+    ol {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .group-start { margin-top: 14px; }
+
+    a {
+      display: block;
+      padding: 5px 6px 5px 14px;
+      color: #60606b;
+      border-left: 2px solid var(--line);
+    }
+
+    a[aria-current] {
+      border-color: var(--blue);
+      font-weight: 600;
+    }
+
+    a:focus-visible { outline-offset: -2px; }
+  }
+</style>
+
+<script>
+  const guide = document.querySelector<HTMLElement>(".reading-guide");
+  if (guide) {
+    const article = document.querySelector("article.prose")!;
+    const bar = guide.querySelector<HTMLElement>(".reading-progress")!;
+    const links = Array.from(guide.querySelectorAll("a"));
+    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    let current = -1;
+
+    function update() {
+      const distance = article.getBoundingClientRect().bottom + scrollY - innerHeight;
+      const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 1;
+      bar.style.transform = `scaleX(${progress})`;
+      let index = headings.length - 1;
+      if (progress < 1) {
+        while (index > 0 && (headings[index]?.getBoundingClientRect().top ?? Infinity) > innerHeight * 0.2) index--;
+      }
+      if (index === current) return;
+      links[current]?.removeAttribute("aria-current");
+      current = index;
+      const active = links[index];
+      active.setAttribute("aria-current", "location");
+      const nav = active.closest("nav")!;
+      const bounds = nav.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.bottom > bounds.bottom) nav.scrollTop += item.bottom - bounds.bottom;
+      if (item.top < bounds.top) nav.scrollTop += item.top - bounds.top;
+    }
+
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    new ResizeObserver(update).observe(article);
+    update();
+  }
+</script>

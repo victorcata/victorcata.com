@@ -1,0 +1,182 @@
+---
+title: Building an agentic development pipeline from Jira to pull request
+description: How I combined Claude Code, GitHub Actions and Jira to coordinate multiple agents, automate implementation and keep engineers in control of software delivery.
+category: AI engineering
+date: 2026-12-29
+featured: true
+draft: false
+contentsBreaks:
+  - splitting-the-work-in-two-to-catch-mistakes-earlier
+  - how-the-jira-to-pr-pipeline-works-in-github-actions
+  - the-bottleneck-moved
+---
+
+import { DeliveryBoard } from "../../components/DeliveryBoard";
+
+<p className="subtitle">How I combined Claude Code, GitHub Actions and Jira to coordinate multiple agents, automate implementation and keep engineers in control of software delivery.</p>
+
+Getting an agent to open a pull request is easy. Getting it to open the right one the first time isn't.
+
+When I worked directly with Claude Code, I’d describe a change, review what it was doing and correct any assumptions along the way. By the time I opened a pull request, we’d often gone back and forth several times.
+
+I wanted to work on several tickets in parallel. At the time, if Claude was already working on the frontend and I wanted to start a second frontend ticket, I'd need another clone or a Git worktree. Then I'd have another conversation to follow.
+
+For work I could already describe in a ticket, I wanted to automate the steps between writing that description and having a pull request ready to review. The question was how to keep the useful parts of those conversations.
+
+Over the past six months, the pipeline has accounted for **700 merged pull requests** across multiple repositories at an average of **$2.30 per PR**.
+
+## From a script to a Jira ticket
+
+In February 2026, I started with a script in one of our repositories. I'd give it a description from the command line and get a pull request back.
+
+Before we had tools like Claude Design, we kept working mockups of upcoming features in a shared repository. A few of us on the team had vibe-coded those mockups. One of my first uses for the script was turning them into production features.
+
+I gave the agent read-only access to the mockup repository so I could point it at a feature for the look and feel. I still had to describe the logic behind it. The agent used that description and the visual reference to build the feature with the components and conventions we already used in the application.
+
+By the next day, I already wanted to add more functionality and use the workflow across other repositories. I created a new repository and started building the orchestrator from scratch. Its job was to coordinate each step from the initial request to the pull request.
+
+### Why Jira became the interface
+
+I spent some time thinking about how someone on the team, whether they were a developer or not, could tell the agent what they wanted to accomplish and get a pull request back.
+
+I considered building a web interface, but I didn't want to give the team another tool to learn or give myself another interface to maintain.
+
+I wanted to automate the work of creating a pull request and keep the rest of our development process intact. We still needed a record of what we'd asked for, how the work was progressing and who was responsible for reviewing it. We already tracked that work in Jira every day, so that's where I wanted the team to interact with the agent.
+
+The first thing I had to figure out was how to tell the agent which tickets to pick up. I considered using a Jira label, but we already had a way to say who should work on a ticket. I created a dedicated Jira account for the agent so we could assign it work the same way we'd assign it to anyone else.
+
+In that first version, a GitHub Actions workflow in the agent's repository ran on a schedule. The orchestrator checked Jira for tickets assigned to the agent with the status **In Progress**. For each one, it read the description, ran the coding agent to implement the change, opened a pull request and moved the ticket to **In Review**.
+
+## When the agent builds the wrong thing
+
+Sometimes I'd open a PR expecting a small change and find myself going through file after file trying to understand why the agent had changed so much code.
+
+Other times, the ticket itself had sent the agent in the wrong direction. A developer might describe how they thought the feature should be implemented and leave out what they wanted the user to be able to do. The agent would follow those instructions, and we'd only spot the mismatch when we reviewed the PR.
+
+By then I had three options. I could explain what needed to change in PR comments, fix the code myself or close the PR and start again with a new description.
+
+I wanted someone to be able to express their intent in a ticket without knowing the codebase. They'd describe what they wanted to change and why. The agent would figure out where and how to make that change.
+
+## Splitting the work in two to catch mistakes earlier
+
+At the time, a PR took 20–30 minutes and cost $5–$7 on average. Every time I closed a PR and started over, I had to run the whole process again.
+
+I wanted to bring a human into the loop earlier so they could check that the agent understood the intent of the ticket and review its plan before it wrote any code.
+
+I wouldn't ask a builder to get started on “a two-story house with four rooms.” I'd have an architect draw up plans I could review before handing them to the builder.
+
+The approach that made the most sense to me was to split the work between two agents. I added a <strong className="agent-name">drafter</strong> to analyze the request and the relevant parts of the codebase, then turn the Jira ticket into a technical brief for the <strong className="agent-name">implementer</strong>. The brief explains what needs to change, why it matters and where in the codebase the changes are likely to go. It also includes technical notes, acceptance criteria and the assumptions the drafter made.
+
+In Jira, I move a ticket from the backlog to **Drafting**. Once the drafter updates the ticket description with the brief, the pipeline moves the ticket to **Draft to review**. That's where a human reviews the draft before implementation starts.
+
+I usually start with **Assumptions made**. It shows me how the drafter filled in the gaps in my description. If the drafter got something wrong, I can correct it directly in the ticket or move it back to **Drafting** for another pass.
+
+When the reviewer agrees with the plan, they move the ticket to **In Progress**. The implementer agent picks it up from there and starts working on the change.
+
+By then, I'd connected Jira to GitHub Actions through webhooks. Changes to a ticket's status, assignee or reviewer could trigger a workflow as soon as someone updated the ticket.
+
+After I added the drafter, I didn't have to close a single PR and start over. The drafter took about a minute and cost $0.20 on average. Implementation averaged $2.00, bringing the average cost of opening a PR down from $5–$7 to $2.20. The time it took to open a PR dropped from 20–30 minutes to 10 minutes on average.
+
+## Automating the first round of PR review
+
+Once the implementer opens a PR, a <strong className="agent-name">review agent</strong> periodically checks it for CI failures and unresolved comments. It can fix a failing test or address a suggestion from Copilot or Claude. When it makes a change in response to a comment, it replies and marks the thread as resolved.
+
+If the agent disagrees with a suggestion, it replies explaining why it thinks the code should stay as it is. It leaves the thread open so a developer can review its reasoning and decide whether to resolve the thread or ask for the change.
+
+That gives me the option to wait until the agent has worked through the first round of feedback before I review the PR and leave my own comments. Automated review adds $0.10 per PR on average, bringing the total to $2.30.
+
+## From individual tickets to an assembly line
+
+A typical Jira board shows what each developer is working on and how their tickets are progressing. With agents doing part of the work, the board also needed to show where anyone on the team could step in and move a ticket forward.
+
+Think of a car moving down an assembly line. At one station, a robot fits the doors. At the next, someone checks that they line up and close properly before the car moves on.
+
+Each column on our board became a station. The drafter prepares the brief, someone checks it against the intent of the ticket, the implementer writes the code and someone reviews the PR.
+
+We still used the same board for work we did ourselves. A developer could take a ticket from the backlog, assign it to themselves and move it through implementation and review.
+
+When the agent occupied Jira's assignee field, I added a **Reviewer** field to identify the engineer responsible for the outcome. You could own a ticket from start to finish while I reviewed the draft and another developer reviewed the PR. Either of us could move the ticket forward without waiting for you.
+
+## Try the delivery board
+
+In this fictional billing app, a customer checks two invoices and asks for a CSV export. Open a ticket in **Ready to work**, choose an assignee and change its status. Try assigning one ticket to the agent and the other to yourself. Open either card again to see what needs your attention.
+
+<DeliveryBoard client:visible />
+
+## How the Jira-to-PR pipeline works in GitHub Actions
+
+If I know exactly how a step should run every time, I put it in the orchestrator. The agents handle decisions that depend on the ticket and the codebase.
+
+For a change in one repository, Jira triggers separate GitHub Actions workflows for drafting and implementation. A third workflow handles PR feedback on a schedule.
+
+1. **Jira triggers the drafting workflow.** Moving the ticket to **Drafting** sends a webhook to GitHub with the ticket key. The orchestrator uses that key to fetch the latest description and attachments from Jira.
+2. **The drafter prepares the brief.** The orchestrator checks out the target repository. The drafter reads the relevant code and nearby files, then writes the brief. The orchestrator replaces the Jira description with it, moves the ticket to **Draft to review** and ends the run.
+3. **A human reviews the ticket.** I can edit the brief directly and send it back for another pass if needed. The pipeline stores a hash of the last draft in a Jira label so it can skip drafting if the description hasn't changed. When I'm happy with the plan, I move the ticket to **In Progress**. That triggers the implementation workflow.
+4. **The orchestrator checks for an open PR.** It looks for the ticket key in branch names. If a previous run opened a PR but failed to update Jira, this check keeps the agent from implementing the same ticket twice.
+5. **The orchestrator sets up the workspace.** It creates a Git branch and worktree, then installs dependencies. It starts with a shared system prompt and uses the target repository’s tech stack to load additional instructions and link relevant skills into the worktree. For example, a React frontend and a NestJS backend both load `typescript.md`. The frontend also gets `react.md` and the `react-testing` skill. The backend gets `backend.md` and `nestjs.md` and skips the React instructions. Each repository defines its own checks, and its local conventions take precedence.
+6. **The implementer writes the code.** The orchestrator runs the repository's checks. If one fails, the implementer gets the output and one attempt to fix it. If the checks fail again, the pipeline reports the failure in Jira so a developer can take over. When the pipeline opens the PR, it moves the Jira ticket to **PR review**.
+7. **The review agent follows up.** A scheduled GitHub Actions workflow checks the agent's open PRs for unresolved comments and CI failures. Once a developer merges the PR, Jira automatically marks the ticket as **Done**.
+
+### Keeping unfinished work
+
+From the first run, I capped time, cost and turns to keep the agent from spending too long or too much on a single ticket. Early on, the agent sometimes got stuck trying to fix a failing test, which I resolved by adding testing skills when needed.
+
+To avoid losing work when the agent reaches a limit, the pipeline opens a PR with the changes made so far, even if a test is still failing. The PR description explains why the agent stopped early, and the pipeline also adds a comment to the Jira ticket so the team knows what happened.
+
+## When the neighboring file is wrong
+
+I kept leaving the same comments on PRs. For example, in the frontend repo, we kept each component's logic in a separate hook. The agent kept putting that logic in the component file itself.
+
+We'd documented that convention in the repository, repeated it in the agent instructions and followed it in most of the codebase. But I'd also seen the agent copy a mistake from a neighboring file. One exception was enough to give it an example to follow.
+
+When I take over a codebase I didn't build from scratch, I spend time making sure the architecture is consistent across features. I want an engineer who understands one feature to know where to look in the next one. The agent looks in those same places.
+
+## Closing the loop: a self-improving pipeline
+
+If I was already explaining in a PR comment what the agent had done wrong, why couldn't the pipeline use that feedback to avoid making the same mistake on the next ticket?
+
+That's why I added a <strong className="agent-name">learner agent</strong>. It runs in two separate workflows.
+
+After a PR is merged, one workflow looks at that PR's review comments and fixes for CI failures. The other looks across the latest 20 PRs for recurring mistakes.
+
+If the fix belongs in a shared system prompt, the learner can open a PR in the repository that houses the multi-agent pipeline. If it’s specific to the target repository, the learner can open a PR there to update its `CLAUDE.md` or skill instructions.
+
+I found these PRs changing system prompts difficult to review. Would changing a few words really make the agent behave differently? That's why I added an adversarial review step. Before the learner opens a PR, a second agent makes the case against the proposed change. It looks for conflicts with existing instructions, valid code the rule would flag or a convention that only makes sense in one repository.
+
+This also meant changing how we worked as developers. When we spotted a mistake in a PR the implementer had opened, our first instinct was often to jump in and fix it ourselves. I encouraged the team to leave a comment explaining what was wrong. The review agent could then fix the issue, and the learner could use that feedback to improve the instructions. Otherwise, we could end up fixing the same mistake over and over.
+
+## The bottleneck moved
+
+Writing the code stopped being the bottleneck. Making decisions became the bottleneck, and many of those decisions were mine.
+
+At one point, I was handling **around 250 tickets a month** with the help of the pipeline. I could start another agent in seconds, but if multiple PRs needed me to decide how a feature should behave or whether a change fit the architecture, they had to wait for me.
+
+I still work directly in my IDE when it's quicker to try an idea than to describe it in a ticket. By the time I've tried a few approaches, there might be a draft to review, a PR waiting on a product decision and another one where the agent has answered my comments.
+
+Working on several tickets concurrently, often across different repositories, is mentally demanding. Each time I switch, I have to remember what we decided, why we decided it and what I still need to verify. The queue keeps moving until I stop feeding it.
+
+## What’s next for the pipeline
+
+### Evaluations
+
+When I changed a prompt or a rule, I had no reliable way to tell whether it helped. For example, the agent stopped putting logic in the component file, but I don't know if that was because I'd rewritten the rule or because Claude had improved. I'd like to build a set of evaluations that let me replay the same tickets against different prompts and model versions and compare the results.
+
+### Measuring human effort
+
+Early on, I built a dashboard for the multi-agent pipeline. It shows how long each run took, what it cost and how many review comments came from developers and how many came from Copilot. If I leave several comments and the agent makes every correction, the PR still counts as a clean merge because I didn’t commit any code. I can see how many comments I left, but I can’t tell how long I spent reviewing the PR.
+
+### Deterministic checks
+
+I'd have the learner try to enforce a convention with a lint rule or another deterministic check before proposing a change to the prompt.
+
+### Ticket dependencies and priorities
+
+On large engineering teams working on related tickets in parallel, I’d expect frequent merge conflicts. The drafter already has a good idea of which files each ticket will touch, so I’d have it use that information to suggest priorities and mark which tickets are blocked by others in Jira.
+
+### Automated conflict resolution
+
+When PRs do conflict, I’d have the review agent resolve the straightforward cases and ask a developer for help when it’s unclear how the changes should fit together.
+
+<hr className="closing-divider" />
+
+I started with a script to get from a description to a pull request faster. One of the most useful changes I made was to have the agent stop before writing any code and show me what it thought I'd asked for.

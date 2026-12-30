@@ -92,7 +92,7 @@ h1 {
   margin: 0 0 24px;
 }
 
-em {
+h1 em {
   font: italic 1.06em/.9 Georgia,serif;
   color: var(--blue);
   letter-spacing: -.06em;
@@ -472,37 +472,73 @@ small {
 
 /* Article pages */
 .prose {
-  max-width: 700px;
+  --reading-width: 700px;
+  max-width: 960px;
   margin: 64px auto 80px;
 }
 
+.prose > * {
+  width: min(100%, var(--reading-width));
+  margin-inline: auto;
+}
+
+.prose > pre {
+  width: min(100%, 780px);
+}
+
+.prose > :is(.demo, figure, astro-island) {
+  width: 100%;
+}
+
 .prose h1 {
-  font-size: clamp(34px, 5vw, 52px);
+  font-size: clamp(34px, 5vw, 48px);
+  text-wrap: balance;
   line-height: 1.08;
   letter-spacing: -.055em;
-  margin: 14px 0 32px;
+  margin-block: 14px 32px;
 }
 
 .prose h2 {
   font-size: 28px;
-  margin: 44px 0 14px;
+  margin-block: 44px 14px;
 }
 
 .prose h3 {
+  color: #51515e;
+  letter-spacing: -.025em;
   font-size: 21px;
-  margin: 32px 0 10px;
+  margin-block: 32px 10px;
 }
 
 .prose > p,
 .prose li:not(.steps li) {
   font-size: 18px;
   line-height: 1.65;
-  color: #3f3f49;
+  color: #292932;
   max-width: none;
 }
 
 .prose > p {
   margin-bottom: 20px;
+}
+
+.prose > .closing-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 44px 32px;
+}
+
+.prose > .subtitle {
+  text-wrap: pretty;
+  color: #70707a;
+  font-size: clamp(20px, 2vw, 22px);
+  line-height: 1.45;
+  margin-bottom: 28px;
+}
+
+.prose .agent-name {
+  background-color: #f9e8b5;
+  color: var(--ink);
 }
 
 .prose p a,
@@ -533,7 +569,7 @@ small {
 }
 
 .prose blockquote {
-  margin: 28px 0;
+  margin-block: 28px;
   padding-left: 20px;
   border-left: 3px solid var(--blue);
 }
@@ -566,5 +602,31 @@ small {
 }
 .archive-heading a { color: var(--blue); }
 .articles p { max-width: 62ch; }
-.prose .demo { margin: 28px 0; }
+.prose .demo { margin-block: 28px; }
 .feature:not(:has(.demo)) { grid-template-columns: 1fr; }
+
+.prose > table {
+  margin-block: 24px;
+  border-collapse: collapse;
+  text-align: left;
+  line-height: 1.5;
+  color: #3f3f49;
+}
+
+.prose > table :is(th, td) {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.prose > table :is(th, td):first-child {
+  width: 34%;
+  padding-right: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prose > table th {
+  color: var(--blue);
+}

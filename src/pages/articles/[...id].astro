@@ -1,4 +1,5 @@
 ---
+import ArticleContents from "../../components/ArticleContents.astro";
 import ArticleMeta from "../../components/ArticleMeta.astro";
 import { render } from "astro:content";
 import { getArticles } from "../../components/articles";
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { title, description, date, updated } = article.data;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const { Content } = await render(article);
+const { Content, headings } = await render(article);
 ---
 
 <Base
@@ -25,10 +26,18 @@ const { Content } = await render(article);
   article={{ date, updated }}
   schema={articleSchema(Astro.site!, url, article.data)}
 >
-  <article class="prose">
-    <ArticleMeta article={article} />
-    <h1>{title}</h1>
-    <Content />
-    <p><a href="/articles/">← All articles</a></p>
-  </article>
+  <div class="reader">
+    <ArticleContents headings={headings} breaks={article.data.contentsBreaks} />
+    <article class="prose">
+      <ArticleMeta article={article} />
+      <h1>{title}</h1>
+      <Content />
+      <p><a href="/articles/">← All articles</a></p>
+    </article>
+  </div>
 </Base>
+
+<style>
+  .reader { position: relative; }
+  .reader :global(h2) { scroll-margin-top: 32px; }
+</style>
