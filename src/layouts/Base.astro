@@ -89,9 +89,12 @@ const hasArticles = (await getArticles()).length > 0;
     </header>
     <main><slot /></main>
     <footer>
-      <small>© Victor Catalina</small>
       <div class="links">
+        <small>© Victor Catalina</small>
+        <a href="/privacy/">Privacy</a>
         <Analytics />
+      </div>
+      <div class="links">
         <a target="_blank" rel="noopener noreferrer" href={LINKEDIN}>LinkedIn</a>
         <a target="_blank" rel="noopener noreferrer" href={GITHUB}>GitHub</a>
         <a target="_blank" rel="noopener noreferrer" href={`mailto:${EMAIL}`}>Email</a>

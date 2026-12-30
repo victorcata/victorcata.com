@@ -452,12 +452,19 @@ small {
 .links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 24px;
 }
 
 @media (max-width: 720px) {
   .links {
     gap: 16px;
+  }
+}
+
+@media (max-width: 365px) {
+  .links small {
+    width: 100%;
   }
 }
 

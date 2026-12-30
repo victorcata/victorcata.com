@@ -1,0 +1,71 @@
+---
+import { EMAIL } from "../components/site";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Privacy — Victor Catalina"
+  description="What victorcata.com collects when you visit, how Google Analytics is used and how to change your choice."
+>
+  <div class="prose">
+    <h1>Privacy</h1>
+    <p>
+      I use Google Analytics to see which pages people visit and how they use
+      this site. It only runs if you allow it, and the site works the same if
+      you don’t.
+    </p>
+
+    <h2>If you allow analytics</h2>
+    <p>
+      Google Analytics sets two cookies, <code>_ga</code> and{" "}
+      <code>_ga_5NHS47C9GZ</code>, which give your browser a random ID. They
+      last up to two years. Google receives the pages you view, how you interact
+      with them, the site that referred you, your browser and device type and
+      your approximate location.
+    </p>
+    <p>
+      I turned off Google’s advertising features for this data. Google processes
+      it for me and may do so outside your country. Google explains{" "}
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://policies.google.com/technologies/partner-sites"
+        >how it uses data from sites like this one</a
+      >.
+    </p>
+
+    <h2>If you decline</h2>
+    <p>
+      Google Analytics doesn’t load and sets no cookies. Either way, your
+      browser’s local storage remembers your answer so I don’t have to ask on
+      every page.
+    </p>
+
+    <h2>Change your mind</h2>
+    <p>
+      Select “Cookie settings” at the bottom of any page. If you switch to
+      Decline, the site deletes the analytics cookies and stops sending data.
+      Data already sent stays in Google Analytics until it expires there.
+    </p>
+
+    <h2>Hosting</h2>
+    <p>
+      Cloudflare hosts this site. Like any web host, it processes technical
+      details such as your IP address to deliver pages and protect the site.
+      Its{" "}
+      <a
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://www.cloudflare.com/privacypolicy/">privacy policy</a
+      > covers that.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      I’m Victor Catalina, and I run this site. Email me at{" "}
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a> with questions, or to ask for
+      access to your data or its deletion.
+    </p>
+    <p>Last updated December 29, 2026.</p>
+  </div>
+</Base>
